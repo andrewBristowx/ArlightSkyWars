@@ -2,9 +2,9 @@ package com.arlight.skywars.util;
 
 import com.arlight.skywars.ArlightSkyWarsPlugin;
 import com.arlight.skywars.config.SkyWarsMap;
+import com.arlight.core.api.ArlightCoreAPI;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
-import org.bukkit.WorldCreator;
 
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -115,8 +115,8 @@ public final class ArenaResetManager {
     }
 
     /**
-     * Copia primero la plantilla a una carpeta temporal válida, descarga el mundo sin guardar
-     * cambios y luego sustituye la carpeta completa. Así una copia fallida no destruye la arena.
+     * Copia primero la plantilla a una carpeta temporal válida y delega el traspaso a
+     * ArlightCore 1.22.0. Core conserva el mundo anterior y puede reanudar el cambio.
      */
     public void reset(SkyWarsMap map, Consumer<Boolean> completion) {
         if (!isEnabled() || map == null) {
@@ -160,47 +160,16 @@ public final class ArenaResetManager {
                     completion.accept(false);
                     return;
                 }
-                unloadAndSwap(map, target, staging, completion);
-            });
-        });
-    }
-
-    private void unloadAndSwap(SkyWarsMap map, Path target, Path staging,
-                               Consumer<Boolean> completion) {
-        World world = Bukkit.getWorld(map.worldName());
-        if (world != null && !world.getPlayers().isEmpty()) {
-            plugin.getLogger().severe("No se puede regenerar " + map.worldName()
-                    + ": todavía contiene jugadores.");
-            cleanupAsync(staging);
-            completion.accept(false);
-            return;
-        }
-        if (world != null && !Bukkit.unloadWorld(world, false)) {
-            plugin.getLogger().severe("Bukkit no pudo descargar el mundo " + map.worldName() + ".");
-            cleanupAsync(staging);
-            completion.accept(false);
-            return;
-        }
-
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            boolean swapped = false;
-            try {
-                deleteTree(target);
-                moveDirectory(staging, target);
-                Files.deleteIfExists(target.resolve("uid.dat"));
-                Files.deleteIfExists(target.resolve("session.lock"));
-                swapped = true;
-            } catch (Exception error) {
-                plugin.getLogger().severe("Falló la sustitución completa de " + map.worldName()
-                        + ": " + error.getMessage());
-            }
-            boolean success = swapped;
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                World loaded = reloadWorld(map.worldName());
-                boolean complete = success && loaded != null;
-                if (complete) plugin.getLogger().info("Arena " + map.worldName()
-                        + " regenerada completamente desde su plantilla limpia.");
-                completion.accept(complete);
+                var result = ArlightCoreAPI.replaceArenaWorld(
+                        "skywars-" + map.id(), map.worldName(), staging.getFileName().toString());
+                if (result.success()) {
+                    plugin.getLogger().info("Arena " + map.worldName()
+                            + " regenerada mediante transacción " + result.transactionId() + ".");
+                } else {
+                    plugin.getLogger().severe("Core rechazó la regeneración segura de "
+                            + map.worldName() + ": " + result.message());
+                }
+                completion.accept(result.success());
             });
         });
     }
@@ -227,22 +196,6 @@ public final class ArenaResetManager {
 
     private String safeMapId(SkyWarsMap map) {
         return map == null ? "desconocido" : map.id();
-    }
-
-    private World reloadWorld(String worldName) {
-        try {
-            return Bukkit.createWorld(new WorldCreator(worldName));
-        } catch (Exception error) {
-            plugin.getLogger().severe("No se pudo volver a cargar " + worldName
-                    + ": " + error.getMessage());
-            return null;
-        }
-    }
-
-    private void cleanupAsync(Path path) {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            try { deleteTree(path); } catch (IOException ignored) { }
-        });
     }
 
     private void replaceDirectory(Path staging, Path target) throws IOException {

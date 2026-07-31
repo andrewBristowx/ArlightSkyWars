@@ -1,0 +1,10 @@
+PRUEBAS — ArlightSkyWars 1.8.0
+
+1. Instala primero ArlightCore 1.22.0.
+2. Usa una copia de la arena y crea el snapshot limpio.
+3. Juega, rompe/coloca bloques y termina la partida.
+4. Confirma que todos salen antes del reset.
+5. Comprueba /core worldtx list y que el reset termina en COMPLETE.
+6. Verifica que la arena anterior quedó en plugins/ArlightCore/world-backups.
+7. Apaga el servidor durante BACKED_UP o SWITCHED y prueba la recuperación.
+8. No pruebes inicialmente en la arena estable sin guardar una copia externa.
