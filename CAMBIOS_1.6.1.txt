@@ -1,0 +1,5 @@
+ArlightSkyWars 1.6.1 - Compile Fix
+
+- Corrige SkyWarsScoreboard.visualLines para devolver List<VisualScoreboardNetwork.Line>.
+- Añade la importación de VisualScoreboardNetwork.
+- Compatible con ArlightCore 1.16.1.

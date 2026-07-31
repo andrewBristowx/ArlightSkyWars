@@ -1,0 +1,5 @@
+ArlightSkyWars 1.7.0 - UNIVERSAL PODIUM
+- Registra orden de eliminación y top 3 individual.
+- Podio 3D después de terminar el reseteo de arena.
+- Estadísticas de eliminaciones, supervivencia y mapa.
+- Botón Volver a jugar habilitado cuando la arena vuelve a WAITING.

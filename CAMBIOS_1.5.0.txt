@@ -1,0 +1,6 @@
+ARLIGHTSKYWARS 1.5.0
+
+- Añade panel visual temático de SkyWars mediante ArlightCore 1.16.0.
+- Sigue actualizando fase, vivos, jugadores, mapa y bajas.
+- Conserva el scoreboard vanilla como respaldo para clientes sin el mod.
+- Limpia el panel visual al salir o terminar la partida.

@@ -1,0 +1,7 @@
+ArlightSkyWars 1.6.0
+- En WAITING/COUNTDOWN ya no muestra Vivos ni Bajas.
+- Nueva pantalla breve de entrada exclusiva para jugadores de la sala.
+- /sw start permite iniciar solo para pruebas y evita victoria automática.
+- /sw reset confirm finaliza la prueba.
+- Regeneración completa del mundo desde template-world después de cada partida.
+- La copia del mundo se realiza fuera del hilo principal; la descarga/carga se realiza en el hilo Bukkit.
