@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.arlight</groupId>
     <artifactId>ArlightSkyWars</artifactId>
-    <version>1.7.0</version>
+    <version>1.8.0</version>
 
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
@@ -29,7 +29,7 @@
         <dependency>
             <groupId>com.arlight</groupId>
             <artifactId>ArlightCore</artifactId>
-            <version>1.18.0</version>
+            <version>1.22.0</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>

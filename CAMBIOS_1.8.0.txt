@@ -1,0 +1,7 @@
+ArlightSkyWars 1.8.0 - CORE SAFE WORLD HANDOFF
+
+- La arena limpia se prepara por completo antes de tocar el mundo activo.
+- El cambio de carpetas usa ArlightCore 1.22.0 y conserva respaldo recuperable.
+- Un apagado en mitad del reset se reanuda mediante el diario de Core.
+- SkyWars ya no borra directamente la carpeta activa antes de tener rollback.
+- La plantilla y la carpeta temporal permanecen separadas.
