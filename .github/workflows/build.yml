@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +33,7 @@ jobs:
           unzip -t /tmp/source.zip
           rm -rf /tmp/source-extracted && mkdir -p /tmp/source-extracted
           unzip -q /tmp/source.zip -d /tmp/source-extracted
-          ROOT_FILE="$(find /tmp/source-extracted -maxdepth 5 -type f \( -name pom.xml -o -name gradlew -o -name build.gradle -o -name build.gradle.kts \) | head -n 1)"
+          ROOT_FILE="$(find /tmp/source-extracted -maxdepth 5 -type f -name pom.xml | head -n 1)"
           test -n "$ROOT_FILE"
           ROOT="$(dirname "$ROOT_FILE")"
           rsync -a --delete --exclude '.git/' --exclude '.github/' "$ROOT/" ./
@@ -47,27 +47,38 @@ jobs:
             git push origin "HEAD:${BRANCH}"
           fi
 
-      - name: Compilar
+      - name: Compilar ArlightCore y registrar compatibilidad 1.18.0
         shell: bash
         run: |
           set -euo pipefail
-          if [ -f pom.xml ]; then
-            mvn -B -U clean package
-          elif [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew --no-daemon clean build
-          else
-            echo 'Proyecto sin pom.xml ni gradlew.' >&2
-            exit 1
-          fi
+          CORE_ID='1ZTvzmN3bwT5Xe56dLvfjcI4ISDN0lsPB'
+          curl -L --fail --retry 3 "https://drive.usercontent.google.com/download?id=${CORE_ID}&export=download&confirm=t" -o /tmp/core.zip
+          rm -rf /tmp/core-src && mkdir -p /tmp/core-src
+          unzip -q /tmp/core.zip -d /tmp/core-src
+          CORE_POM="$(find /tmp/core-src -maxdepth 5 -type f -name pom.xml | head -n 1)"
+          test -n "$CORE_POM"
+          mvn -B -U -f "$CORE_POM" -DskipTests clean package
+          CORE_ROOT="$(dirname "$CORE_POM")"
+          CORE_JAR="$(find "$CORE_ROOT/target" -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)"
+          test -n "$CORE_JAR"
+          mvn -B install:install-file \
+            -Dfile="$CORE_JAR" \
+            -DgroupId=com.arlight \
+            -DartifactId=ArlightCore \
+            -Dversion=1.18.0 \
+            -Dpackaging=jar \
+            -DgeneratePom=true
+
+      - name: Compilar SkyWars
+        shell: bash
+        run: mvn -B -U clean package
 
       - name: Reunir JAR
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist
-          [ ! -d target ] || find target -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -exec cp {} dist/ \;
-          [ ! -d build/libs ] || find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -exec cp {} dist/ \;
+          find target -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -exec cp {} dist/ \;
           test -n "$(find dist -maxdepth 1 -type f -name '*.jar' -print -quit)"
 
       - uses: actions/upload-artifact@v4
