@@ -1,0 +1,15 @@
+name: ArlightSkyWars
+version: '1.7.0'
+main: com.arlight.skywars.ArlightSkyWarsPlugin
+api-version: '1.21'
+depend: [ArlightCore]
+authors: [Arlight]
+description: SkyWars FFA integrado con ArlightCore
+commands:
+  skywars:
+    aliases: [sw]
+    description: Comando principal de SkyWars
+    usage: /skywars help
+permissions:
+  arlightskywars.admin:
+    default: op

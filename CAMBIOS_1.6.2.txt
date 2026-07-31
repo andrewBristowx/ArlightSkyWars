@@ -1,0 +1,6 @@
+ArlightSkyWars 1.6.2 - Custom payload decode fix
+
+- Corrige la expulsión del servidor al entrar a la sala de SkyWars.
+- El canal arlightskywars:waiting ahora codifica STRING_UTF8 con longitud VarInt, como exige el codec de NeoForge 1.21.1.
+- Conserva el compile fix de VisualScoreboardNetwork.Line de 1.6.1.
+- No requiere cambios en config.yml.

@@ -1,0 +1,87 @@
+game:
+  min-players: 2
+  max-players: 12
+  countdown-seconds: 20
+  cage-countdown-seconds: 5
+  # Evita el daño de la primera caída al abrirse la jaula.
+  release-fall-protection-seconds: 8
+  ending-seconds: 6
+  # Elimina y convierte en espectador antes de que el jugador siga cayendo indefinidamente.
+  void-elimination-y: -64.0
+  # Radio horizontal alrededor de los spawns que pertenece a la arena.
+  # Evita restaurar o borrar cosas lejanas si el mundo también se usa para otros mapas.
+  cleanup-radius: 256.0
+  # 0 desactiva el límite. Por defecto una partida no puede quedar atascada más de 15 minutos.
+  max-duration-seconds: 900
+  chests-per-container-min: 3
+  chests-per-container-max: 6
+
+cage:
+  # Material global por ahora. Más adelante ArlightCore podrá proporcionar
+  # un material cosmético diferente para cada jugador.
+  material: GLASS
+
+# Compatibilidad con instalaciones 1.2.x. Si ya configuraste esta sección,
+# se migra automáticamente al mapa "principal" sin borrar tus coordenadas.
+arena:
+  spectator-spawn: {}
+  spawns: []
+  chests: []
+
+# Existe una única cola de SkyWars. Si se habilita random-selection, al empezar
+# se elige al azar uno de los mapas habilitados y correctamente configurados.
+maps:
+  random-selection:
+    enabled: false
+  default-map: principal
+  editing-map: principal
+  available:
+    principal:
+      enabled: true
+      world: skywars_arena
+      # Opcional: nombre de una carpeta de mundo limpia externa. Puede quedar vacío:
+      # SkyWars creará una plantilla interna automáticamente antes de la primera partida.
+      template-world: ""
+      spectator-spawn: {}
+      spawns: []
+      chests: []
+
+waiting:
+  # Los jugadores esperan en el lobby principal donde se unieron.
+  # Su inventario se guarda y reciben el libro y el objeto de salida.
+  use-core-lobby: true
+
+return:
+  # Al finalizar o salir intenta usar el spawn configurado en ArlightCore.
+  use-core-lobby: true
+  # Respaldo si el Core no está disponible o su lobby no está configurado.
+  fallback-world: legos
+
+scoreboard:
+  enabled: true
+
+loot:
+  # true = usar siempre el loot vanilla incluido por SkyWars Y también todos
+  # los objetos personalizados agregados con /sw loot add.
+  # false = utilizar únicamente los objetos personalizados de entries.
+  include-defaults: true
+  # Probabilidad relativa de elegir cada rareza. Se pueden cambiar sin recompilar.
+  rarity-weights:
+    COMMON: 60
+    UNCOMMON: 25
+    RARE: 10
+    EPIC: 4
+    ULTRA_RARE: 1
+  entries: []
+
+# Pantalla persistente de sala. Solo se muestra a participantes de SkyWars y se cierra
+# al comenzar la partida o al pulsar "Salir de la cola".
+waiting-screen:
+  enabled: true
+
+# Restauración completa del mapa después de cada partida.
+# Si template-world está vacío, crea una copia limpia interna automáticamente.
+arena-reset:
+  enabled: true
+  auto-create-template: true
+  template-directory: templates

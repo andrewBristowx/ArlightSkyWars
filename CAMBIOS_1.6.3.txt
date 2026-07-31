@@ -1,0 +1,8 @@
+ArlightSkyWars 1.6.3
+
+- Pantalla de espera persistente hasta iniciar o salir de la cola.
+- Actualiza jugadores y mapa para todos los participantes.
+- La pantalla se cierra antes de teletransportar a las jaulas.
+- Regeneración completa con plantilla interna automática.
+- Copia por staging para no destruir la arena si falla la restauración.
+- /sw arena snapshot crea o reemplaza manualmente la plantilla limpia.
